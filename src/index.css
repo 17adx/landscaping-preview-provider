@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-syne: "Syne", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-fraunces: "Fraunces", serif;
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+  --font-outfit: "Outfit", sans-serif;
+  --font-dm-sans: "DM Sans", sans-serif;
+  --font-manrope: "Manrope", sans-serif;
+  --font-work-sans: "Work Sans", sans-serif;
+
+  --color-modern-background: #fafafa;
+  --color-modern-surface: #e4e4e7;
+  --color-modern-primary: #18181b;
+  --color-modern-accent: #3d7a47;
+  --color-modern-highlight: #d9f99d;
+
+  --color-luxury-background: #f7f6f2;
+  --color-luxury-surface: #ebe8e0;
+  --color-luxury-primary: #2c3e35;
+  --color-luxury-accent: #c27d5a;
+
+  --color-warm-background: #faf7f2;
+  --color-warm-surface: #efe8dc;
+  --color-warm-primary: #5c6b54;
+  --color-warm-accent: #b85d3b;
+
+  --color-midnight-background: #111613;
+  --color-midnight-surface: #1a221e;
+  --color-midnight-primary: #a3b899;
+  --color-midnight-accent: #e09f3e;
+}
