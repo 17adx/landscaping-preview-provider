@@ -1,7 +1,11 @@
 import ContactForm from "../../shared/ContactForm.jsx";
 import DesignInspiration from "../../shared/DesignInspiration.jsx";
+import { getCompanyTemplateImages } from "../../../data/companyImages.js";
 
 export default function WarmNaturalTemplate({ data }) {
+  const templateImages = getCompanyTemplateImages(data, "warm-natural");
+  const warmData = { ...data, ...templateImages };
+
   return (
     <div className="min-h-full bg-[#FAF7F2] font-dm-sans text-[#292524] selection:bg-[#B85D3B] selection:text-white">
       <header data-site-navigation className="sticky top-0 z-50 border-b border-[#5C6B54]/10 bg-[#FAF7F2]/95 px-5 py-4 backdrop-blur-md sm:px-8 lg:px-10">
@@ -26,7 +30,12 @@ export default function WarmNaturalTemplate({ data }) {
               <a className="inline-block rounded-full bg-[#B85D3B] px-8 py-4 font-medium text-white shadow-lg shadow-[#B85D3B]/20 transition-colors hover:bg-[#9d4d30]" href="#contact">Get in touch</a>
             </div>
             <div className="relative h-[300px] w-full overflow-hidden rounded-[1.5rem] sm:h-[400px] sm:rounded-[2rem] lg:h-[440px] lg:w-1/2">
-              <img alt="Illustrative garden design; not a confirmed company project." className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" src={data.heroImage} />
+              <img
+                alt={templateImages.heroImageRecord?.alt || "Illustrative garden design; not a confirmed company project."}
+                className="absolute inset-0 h-full w-full object-cover"
+                fetchPriority="high"
+                src={warmData.heroImage}
+              />
               <span className="absolute bottom-4 left-4 rounded-full bg-[#FAF7F2]/90 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#5C6B54]">Design inspiration</span>
             </div>
             <div aria-hidden="true" className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-[#5C6B54]/10 blur-3xl" />
@@ -56,7 +65,7 @@ export default function WarmNaturalTemplate({ data }) {
           </div>
         </section>
 
-        <div className="mt-10 rounded-t-[3rem] bg-[#EFE8DC]"><DesignInspiration data={data} variant="warm" /></div>
+        <div className="mt-10 rounded-t-[3rem] bg-[#EFE8DC]"><DesignInspiration data={warmData} variant="warm" /></div>
 
         <section className="bg-[#EFE8DC]/70 px-5 py-16 sm:px-8 sm:py-24 lg:px-10" id="contact">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:gap-16">
@@ -65,8 +74,8 @@ export default function WarmNaturalTemplate({ data }) {
               <h2 className="mt-3 max-w-xl font-outfit text-4xl font-medium leading-tight text-[#5C6B54] sm:text-5xl">Let’s talk about your outdoor space.</h2>
               <p className="mt-5 max-w-lg leading-7 text-[#5C6B54]/85">Contact {data.companyName} directly by phone or email.</p>
               <div className="mt-6 flex flex-col gap-3 text-[#5C6B54]">
-                <a className="w-fit underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>
-                <a className="w-fit underline underline-offset-4" href={data.emailHref}>{data.email}</a>
+                {data.phone && data.phoneHref && <a className="w-fit underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
+                {data.email && data.emailHref && <a className="w-fit underline underline-offset-4" href={data.emailHref}>{data.email}</a>}
               </div>
             </div>
             <ContactForm data={data} variant="warm" />

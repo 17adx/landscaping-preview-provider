@@ -1,7 +1,11 @@
 import ContactForm from "../../shared/ContactForm.jsx";
 import DesignInspiration from "../../shared/DesignInspiration.jsx";
+import { getCompanyTemplateImages } from "../../../data/companyImages.js";
 
 export default function ModernHardscapeTemplate({ data }) {
+  const templateImages = getCompanyTemplateImages(data, "modern-hardscape");
+  const modernData = { ...data, ...templateImages };
+
   return (
     <div className="min-h-full bg-[#FAFAFA] font-inter text-[#27272A] selection:bg-[#D9F99D] selection:text-[#18181B]">
       <header data-site-navigation className="sticky top-0 z-50 border-b border-[#E4E4E7] bg-[#FAFAFA]/95 px-5 py-4 backdrop-blur sm:px-8 lg:px-12">
@@ -32,7 +36,7 @@ export default function ModernHardscapeTemplate({ data }) {
             </div>
           </div>
           <div className="relative h-[300px] overflow-hidden rounded-xl bg-[#E4E4E7] shadow-xl sm:h-[420px] lg:h-[500px]">
-            <img alt="Illustrative landscape design; not a confirmed company project." className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" fetchPriority="high" src={data.heroImage} />
+            <img alt={templateImages.heroImageRecord?.alt ?? "Illustrative landscape design; not a confirmed company project."} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" fetchPriority="high" src={modernData.heroImage} />
             <div className="absolute bottom-4 left-4 rounded-lg bg-white/90 p-4 shadow-lg backdrop-blur sm:bottom-6 sm:left-6">
               <p className="font-bold text-[#18181B]">Landscape care</p>
               <p className="text-sm text-[#27272A]">A website design concept</p>
@@ -62,7 +66,7 @@ export default function ModernHardscapeTemplate({ data }) {
           </div>
         </section>
 
-        <div className="bg-[#18181B]"><DesignInspiration data={data} variant="modern" /></div>
+        <div className="bg-[#18181B]"><DesignInspiration data={modernData} variant="modern" /></div>
 
         <section className="bg-[#18181B] py-16 text-white sm:py-24" id="contact">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12">
@@ -70,8 +74,8 @@ export default function ModernHardscapeTemplate({ data }) {
               <h2 className="mb-6 font-syne text-3xl font-bold text-[#D9F99D] sm:text-4xl">Get in touch.</h2>
               <p className="mb-8 max-w-md text-[#E4E4E7]">Contact {data.companyName} about the services listed above.</p>
               <div className="space-y-3 text-[#E4E4E7]">
-                <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.phoneHref}>{data.phone}</a>
-                <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.emailHref}>{data.email}</a>
+                {data.phone && data.phoneHref && <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
+                {data.email && data.emailHref && <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.emailHref}>{data.email}</a>}
               </div>
             </div>
             <ContactForm data={data} variant="modern" />

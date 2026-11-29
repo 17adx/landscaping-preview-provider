@@ -1,7 +1,11 @@
 import ContactForm from "../../shared/ContactForm.jsx";
 import DesignInspiration from "../../shared/DesignInspiration.jsx";
+import { getCompanyTemplateImages } from "../../../data/companyImages.js";
 
 export default function MidnightForestTemplate({ data }) {
+  const templateImages = getCompanyTemplateImages(data, "midnight-forest");
+  const midnightData = { ...data, ...templateImages };
+
   return (
     <div className="min-h-full bg-[#111613] font-work-sans text-[#F3F4F1] selection:bg-[#E09F3E] selection:text-[#111613]">
       <header data-site-navigation className="sticky top-0 z-50 border-b border-[#1A221E] bg-[#111613]/95 px-5 py-4 backdrop-blur sm:px-8 lg:px-16">
@@ -18,7 +22,12 @@ export default function MidnightForestTemplate({ data }) {
 
       <main>
         <section className="relative isolate grid min-h-[560px] items-center overflow-hidden bg-[#111613] px-5 py-16 sm:min-h-[640px] sm:px-8 sm:py-24 lg:grid-cols-12 lg:gap-10 lg:px-16" id="home">
-          <img alt="Illustrative landscape design; not a confirmed company project." className="absolute inset-0 -z-20 h-full w-full object-cover opacity-55" fetchPriority="high" src={data.heroImage} />
+          <img
+            alt={templateImages.heroImageRecord?.alt || "Illustrative landscape design; not a confirmed company project."}
+            className="absolute inset-0 -z-20 h-full w-full object-cover opacity-55"
+            fetchPriority="high"
+            src={midnightData.heroImage}
+          />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#111613] via-[#111613]/80 to-[#111613]/20" />
           <div className="relative z-10 max-w-4xl lg:col-span-7">
             <p className="mb-6 inline-block rounded-full border border-[#A3B899]/30 bg-[#1A221E]/70 px-4 py-2 font-work-sans text-xs font-bold uppercase tracking-[0.2em] text-[#A3B899]">Website concept · Midnight Forest</p>
@@ -59,7 +68,7 @@ export default function MidnightForestTemplate({ data }) {
           </div>
         </section>
 
-        <div className="bg-[#1A221E]"><DesignInspiration data={data} variant="midnight" /></div>
+        <div className="bg-[#1A221E]"><DesignInspiration data={midnightData} variant="midnight" /></div>
 
         <section className="bg-gradient-to-b from-[#1A221E] to-[#111613] px-5 py-16 sm:px-8 sm:py-24 lg:px-16" id="contact">
           <div className="mx-auto flex max-w-5xl flex-col items-center">
@@ -67,8 +76,8 @@ export default function MidnightForestTemplate({ data }) {
             <h2 className="mb-4 text-center font-manrope text-4xl font-bold text-[#A3B899] sm:text-5xl">Get in touch.</h2>
             <p className="mb-7 max-w-lg text-center text-white/70">Contact {data.companyName} about the listed landscape services.</p>
             <div className="mb-10 flex flex-col gap-3 text-center sm:flex-row sm:gap-8">
-              <a className="text-[#A3B899] underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>
-              <a className="text-[#A3B899] underline underline-offset-4" href={data.emailHref}>{data.email}</a>
+              {data.phone && data.phoneHref && <a className="text-[#A3B899] underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
+              {data.email && data.emailHref && <a className="text-[#A3B899] underline underline-offset-4" href={data.emailHref}>{data.email}</a>}
             </div>
             <ContactForm data={data} variant="midnight" />
           </div>

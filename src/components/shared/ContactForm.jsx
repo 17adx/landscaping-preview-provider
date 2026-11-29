@@ -34,11 +34,14 @@ const styles = {
 export default function ContactForm({ variant = "modern", data }) {
   const [status, setStatus] = useState("");
   const theme = styles[variant] || styles.modern;
-  const connected = Boolean(data.formEndpoint);
+  const services = Array.isArray(data?.services) ? data.services : [];
+  const phoneHref = data?.phone && data?.phoneHref ? data.phoneHref : "";
+  const emailHref = data?.email && data?.emailHref ? data.emailHref : "";
+  const connected = Boolean(data?.formEndpoint);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!data.formEndpoint) return;
+    if (!data?.formEndpoint) return;
 
     const form = event.currentTarget;
     try {
@@ -110,8 +113,8 @@ export default function ContactForm({ variant = "modern", data }) {
               required
             >
               <option value="">Service needed</option>
-              {data.services.map((service) => (
-                <option key={service.id} value={service.name}>
+              {services.map((service, index) => (
+                <option key={service.id || `service-${index + 1}`} value={service.name}>
                   {service.name}
                 </option>
               ))}
@@ -138,10 +141,12 @@ export default function ContactForm({ variant = "modern", data }) {
         </button>
         <p aria-live="polite" className={`min-h-5 text-xs leading-5 ${theme.note}`}>{status}</p>
       </form>
-      <div className={`mt-5 flex flex-col gap-3 border-t border-current/15 pt-4 text-sm ${theme.note}`}>
-        <a className={theme.link} href={data.phoneHref}>{data.phone}</a>
-        <a className={theme.link} href={data.emailHref}>{data.email}</a>
-      </div>
+      {(phoneHref || emailHref) && (
+        <div className={`mt-5 flex flex-col gap-3 border-t border-current/15 pt-4 text-sm ${theme.note}`}>
+          {phoneHref && <a className={theme.link} href={phoneHref}>{data.phone}</a>}
+          {emailHref && <a className={theme.link} href={emailHref}>{data.email}</a>}
+        </div>
+      )}
     </div>
   );
 }

@@ -15,13 +15,29 @@ const imageStyles = {
 const textStyles = {
   modern: "text-white",
   luxury: "text-[#F7F6F2]",
-  warm: "text-white",
+  warm: "text-[#5C6B54]",
   midnight: "text-white",
 };
 
 export default function DesignInspiration({ variant = "modern", data }) {
-  const layout = layouts[variant] || layouts.modern;
-  const imageStyle = imageStyles[variant] || imageStyles.modern;
+  const images = Array.isArray(data?.inspirationImages) ? data.inspirationImages : [];
+  const companyName = data?.companyName || "the company";
+  const singleModernImage = variant === "modern" && images.length === 1;
+  const singleLuxuryImage = variant === "luxury" && images.length === 1;
+  const singleWarmImage = variant === "warm" && images.length === 1;
+  const singleMidnightImage = variant === "midnight" && images.length === 1;
+  const layout = singleModernImage || singleLuxuryImage || singleWarmImage || singleMidnightImage
+    ? "mx-auto grid w-full max-w-4xl gap-4"
+    : layouts[variant] || layouts.modern;
+  const imageStyle = singleModernImage
+    ? "aspect-video rounded-2xl"
+    : singleLuxuryImage
+      ? "aspect-video rounded-sm"
+      : singleWarmImage
+        ? "aspect-video rounded-[2rem]"
+        : singleMidnightImage
+          ? "aspect-video rounded-xl"
+          : imageStyles[variant] || imageStyles.modern;
   const textStyle = textStyles[variant] || textStyles.modern;
 
   return (
@@ -43,18 +59,18 @@ export default function DesignInspiration({ variant = "modern", data }) {
           </h2>
         </div>
         <p className={`max-w-xl text-sm leading-6 opacity-75 ${textStyle}`}>
-          Illustrative photography only. These images are not photographs of work completed by {data.companyName}.
+          Illustrative photography only. These images are not photographs of work completed by {companyName}.
         </p>
       </div>
       <div className={layout}>
-        {data.inspirationImages.map((image, index) => (
+        {images.map((image, index) => (
           <figure
-            className={variant === "luxury" ? (index === 0 ? "md:col-span-7" : "md:col-span-5") : ""}
+            className={variant === "luxury" && !singleLuxuryImage ? (index === 0 ? "md:col-span-7" : "md:col-span-5") : ""}
             key={image.id}
           >
             <div className={`overflow-hidden ${imageStyle}`}>
               <img
-                alt={image.alt}
+                alt={image.alt || "Illustrative image; not a confirmed company project."}
                 className="h-full w-full object-cover"
                 decoding="async"
                 loading="lazy"

@@ -2,62 +2,86 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import WebsitePreview from "./components/previews/WebsitePreview.jsx";
-import { companyData, inspirationImages } from "./components/shared/data/companyData.js";
+import { getCompanyById } from "./data/companyRegistry.js";
+import { getGenericConceptImages } from "./data/genericPresentation.js";
 
-const previewData = {
-  companyName: companyData.name,
-  ownerName: "",
-  companyLogo: null,
-  providerName: companyData.name,
-  heroImage: inspirationImages[1].src,
-};
-
-const concepts = [
+const conceptDefinitions = [
   {
     id: "modern-hardscape",
     number: "01",
     name: "Modern Hardscape",
-    category: "Lawn · Irrigation · Yard Care",
-    description: "Lawn maintenance, irrigation and landscape care.",
+    category: "Modern & Structured",
+    description: "A contemporary, geometric direction with clean lines and a minimal, structured feel.",
     colors: ["#18181B", "#3D7A47", "#D9F99D"],
-    image: inspirationImages[0].src,
-    hero: "A modern direction for landscape care.",
+    hero: "Clean lines. Clear structure.",
   },
   {
     id: "luxury-landscape",
     number: "02",
     name: "Luxury Landscape",
-    category: "Garden Care · Planting · Shrubs",
-    description: "Planting beds, shrub care and garden maintenance.",
+    category: "Refined & Elegant",
+    description: "A sophisticated, editorial direction with an elegant and considered visual style.",
     colors: ["#2C3E35", "#C27D5A", "#EBE8E0"],
-    image: inspirationImages[0].src,
-    hero: "A warm direction for garden care.",
+    hero: "Refined forms. Considered detail.",
   },
   {
     id: "warm-natural",
     number: "03",
     name: "Warm Natural",
-    category: "Gardening · Sod · Cleanup",
-    description: "Gardening, sod installation and yard cleanup.",
+    category: "Warm & Organic",
+    description: "An earthy, welcoming direction shaped by warm tones and natural forms.",
     colors: ["#5C6B54", "#B85D3B", "#EFE8DC"],
-    image: inspirationImages[1].src,
-    hero: "A natural direction for landscape care.",
+    hero: "Natural forms. A warmer welcome.",
   },
   {
     id: "midnight-forest",
     number: "04",
     name: "Midnight Forest",
-    category: "Irrigation · Tree Care · Yard Care",
-    description: "Irrigation, tree care and yard cleanup.",
+    category: "Dark & Atmospheric",
+    description: "A dramatic, immersive direction with a dark, contemporary atmosphere.",
     colors: ["#111613", "#A3B899", "#E09F3E"],
-    image: inspirationImages[0].src,
-    hero: "A deep green direction for landscape care.",
+    hero: "A darker mood. A modern point of view.",
   },
 ];
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
+const isKnownPreview = (previewId) => conceptDefinitions.some((concept) => concept.id === previewId);
 
-function MiniSite({ concept, variant = "card" }) {
+function removePreviewFromCurrentUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("preview");
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(window.history.state, "", nextUrl);
+}
+
+function removeCompanyIdFromCurrentUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("companyId");
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(window.history.state, "", nextUrl);
+}
+
+function getConceptsForCompany(company) {
+  return conceptDefinitions.map((concept) => ({
+    ...concept,
+    image: company
+      ? company.inspirationImages.find(
+          (image) => image.id === company.templateImageIds?.[concept.id]?.hero
+        )?.src || null
+      : getGenericConceptImages(concept.id)?.hero || null,
+  }));
+}
+
+function getPresentationData(company) {
+  return {
+    companyName: company?.companyName || "",
+    providerName: company?.companyName || "Concept Gallery",
+    companyLogo: company?.companyLogo || null,
+    heroImage: company?.galleryHeroImage || company?.heroImage || null,
+  };
+}
+
+function MiniSite({ concept, companyName, variant = "card" }) {
   const isDark = concept.id === "midnight-forest";
 
   return (
@@ -67,12 +91,14 @@ function MiniSite({ concept, variant = "card" }) {
         isDark ? "bg-[#111613] text-white" : "bg-[#f5f2ea] text-white"
       )}
     >
-      <img
-        src={concept.image}
-        alt={`${concept.name} concept preview. Illustrative image, not a company project photo.`}
-        loading={variant === "card" ? "lazy" : "eager"}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {concept.image && (
+        <img
+          src={concept.image}
+          alt={`${concept.name} concept preview. Illustrative image, not a company project photo.`}
+          loading={variant === "card" ? "lazy" : "eager"}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
       <div
         className={cx(
           "absolute inset-0",
@@ -82,7 +108,7 @@ function MiniSite({ concept, variant = "card" }) {
         )}
       />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 text-[7px] font-semibold uppercase tracking-[0.18em] text-white sm:px-5 sm:text-[8px]">
-        <span className="max-w-[55%] truncate">{previewData.companyName}</span>
+        <span className="max-w-[55%] truncate">{companyName || "Website concept"}</span>
         <span className="flex shrink-0 gap-2 opacity-85 sm:gap-3">
           <i className="not-italic">Services</i>
           <i className="not-italic">Work</i>
@@ -115,12 +141,12 @@ function MiniSite({ concept, variant = "card" }) {
   );
 }
 
-function Footer() {
+function Footer({ companyName }) {
   return (
     <footer className="border-t border-[#24382d]/10 px-5 py-7 sm:px-8 sm:py-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs text-[#34463b]/65 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-medium text-[#26382d]">
-          {previewData.companyName} · Website concepts.
+          {companyName ? `${companyName} · Website concepts.` : "Generic landscaping website concepts."}
         </p>
         <p>Illustrative imagery is not company project photography.</p>
       </div>
@@ -128,15 +154,39 @@ function Footer() {
   );
 }
 
-function PreviewShell({ concept, onClose }) {
+function PreviewShell({ concept, companyId, onClose }) {
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      const focusableElements = dialog?.querySelectorAll(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!dialog || !focusableElements?.length) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey && (activeElement === firstElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (activeElement === lastElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        firstElement.focus();
+      }
     };
 
     document.body.style.overflow = "hidden";
@@ -186,6 +236,7 @@ function PreviewShell({ concept, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label={`${concept.name} website preview`}
+      ref={dialogRef}
     >
       <div className="relative z-10 flex h-14 items-center justify-between border-b border-black/10 bg-white px-3 shadow-sm sm:px-5">
         <button
@@ -217,23 +268,23 @@ function PreviewShell({ concept, onClose }) {
         onClick={handleSectionNavigation}
         ref={scrollRef}
       >
-        <WebsitePreview companyData={companyData} designId={concept.id} />
+        <WebsitePreview companyId={companyId} designId={concept.id} />
       </div>
     </motion.div>
   );
 }
 
-function ConceptCard({ concept, onSelect }) {
+function ConceptCard({ concept, companyName, onSelect }) {
   return (
     <button
       type="button"
-      onClick={() => onSelect(concept)}
+      onClick={(event) => onSelect(concept, event.currentTarget)}
       aria-label={`Explore ${concept.name} website concept`}
       className="group w-full overflow-hidden rounded-[1.25rem] border border-[#25382d]/10 bg-white text-left shadow-[0_8px_28px_rgba(31,49,38,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#789381]/45 hover:shadow-[0_18px_42px_rgba(31,49,38,0.11)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789381] focus-visible:ring-offset-4 motion-reduce:transform-none motion-reduce:transition-none"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-[#e9e9e3]">
         <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.035] motion-reduce:transform-none motion-reduce:transition-none">
-          <MiniSite concept={concept} />
+          <MiniSite companyName={companyName} concept={concept} />
         </div>
         <span className="absolute right-3 top-3 rounded-full border border-white/35 bg-black/25 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur-md sm:right-4 sm:top-4">
           Concept {concept.number}
@@ -261,8 +312,18 @@ function ConceptCard({ concept, onSelect }) {
   );
 }
 
-function CustomerPage({ onSelect }) {
-  const heroImage = previewData.heroImage || concepts[1].image;
+function CustomerPage({ company, companyId, hasCompanyParameter, concepts, onSelect, previewData, invalidCompanyId, onDismissInvalidCompany, invalidPreviewId, onDismissInvalidPreview }) {
+  if (hasCompanyParameter && !company) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#F6F5F0] px-5 text-[#1D2922]">
+        <p role="alert" className="max-w-xl text-center text-lg font-medium">
+          No company data is registered for “{companyId || "(missing company ID)"}”.
+        </p>
+      </main>
+    );
+  }
+
+  const heroImage = previewData.heroImage || concepts[1]?.image;
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] font-sans text-[#1D2922]">
@@ -298,15 +359,15 @@ function CustomerPage({ onSelect }) {
             </div>
 
             <h1 className="max-w-xl font-serif text-[2.7rem] leading-[1.02] tracking-[-0.045em] text-[#1D2922] sm:text-6xl lg:text-[4.35rem]">
-              A fresh direction for your business.
+              {previewData.companyName
+                ? `A fresh direction for ${previewData.companyName}.`
+                : "Four visual directions for your landscaping website."}
             </h1>
 
             <p className="mt-5 max-w-lg text-sm leading-6 text-[#5F6C62] sm:mt-6 sm:text-base sm:leading-7">
-              Four visual directions for{" "}
-              <span className="font-semibold text-[#34473a]">
-                {previewData.ownerName || previewData.companyName}
-              </span>
-              .
+              {previewData.companyName
+                ? `Explore four distinct design concepts created for ${previewData.companyName}.`
+                : "Explore four distinct design concepts, each with its own visual identity and approach to presenting a landscaping business."}
             </p>
 
             <div className="mt-7 flex items-center gap-3 text-xs font-semibold text-[#34473a] sm:mt-8 sm:text-sm">
@@ -318,20 +379,22 @@ function CustomerPage({ onSelect }) {
           </div>
 
           <div className="relative min-h-[220px] overflow-hidden rounded-[1.4rem] bg-[#dce2d9] shadow-[0_18px_45px_rgba(31,49,38,0.12)] sm:min-h-[310px] md:min-h-[350px]">
-            <img
-              src={heroImage}
-              alt="Illustrative lawn photograph; not a company project image."
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+            {heroImage && (
+              <img
+                src={heroImage}
+                alt="Illustrative landscape image; not a company project photo."
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-tr from-[#14241b]/55 via-transparent to-black/5" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 text-white sm:p-6">
               <div>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/75">
-                  Made for your next chapter
+                  {previewData.companyName ? "Made for your next chapter" : "Illustrative design concepts"}
                 </p>
                 <p className="mt-1.5 max-w-xs text-lg font-medium leading-tight sm:text-2xl">
-                  Your business. A new perspective.
+                  {previewData.companyName ? "Your business. A new perspective." : "Design directions for a landscaping website."}
                 </p>
               </div>
               <span className="shrink-0 rounded-full border border-white/35 bg-white/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.13em] text-white backdrop-blur-md">
@@ -362,10 +425,46 @@ function CustomerPage({ onSelect }) {
           <p className="mb-4 text-xs leading-5 text-[#657469]">
             Gallery and banner photos are illustrative, not photographs of company projects.
           </p>
+          {invalidCompanyId !== null && (
+            <div
+              className="mb-5 flex flex-col gap-3 rounded-xl border border-[#C27D5A]/35 bg-white px-4 py-3 text-sm text-[#34473a] shadow-sm sm:flex-row sm:items-center sm:justify-between"
+              role="alert"
+            >
+              <div>
+                <p className="font-semibold">Company Not Found</p>
+                <p>We couldn't find the requested company profile. You can still explore our four design concepts below.</p>
+              </div>
+              <button
+                className="w-fit shrink-0 rounded-full px-3 py-2 font-semibold text-[#34473a] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789381]"
+                onClick={onDismissInvalidCompany}
+                type="button"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          {invalidPreviewId !== null && (
+            <div
+              className="mb-5 flex flex-col gap-3 rounded-xl border border-[#C27D5A]/35 bg-white px-4 py-3 text-sm text-[#34473a] shadow-sm sm:flex-row sm:items-center sm:justify-between"
+              role="alert"
+            >
+              <p>
+                The requested design preview{invalidPreviewId ? ` “${invalidPreviewId}”` : ""} could not be found. Choose one of the four concepts below to continue.
+              </p>
+              <button
+                className="w-fit shrink-0 rounded-full px-3 py-2 font-semibold text-[#34473a] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789381]"
+                onClick={onDismissInvalidPreview}
+                type="button"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 md:gap-6">
             {concepts.map((concept) => (
               <ConceptCard
                 key={concept.id}
+                companyName={previewData.companyName}
                 concept={concept}
                 onSelect={onSelect}
               />
@@ -374,20 +473,36 @@ function CustomerPage({ onSelect }) {
         </section>
       </main>
 
-      <Footer />
+      <Footer companyName={previewData.companyName} />
     </div>
   );
 }
 
 export default function App() {
-  const [selected, setSelected] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    const initialPreview = params.get("preview");
-    return concepts.find((concept) => concept.id === initialPreview) || null;
-  });
+  const previewTriggerRef = useRef(null);
+  const dismissedInvalidCompanyIdsRef = useRef(new Set());
+  const initialParams = new URLSearchParams(window.location.search);
+  const initialPreview = initialParams.get("preview");
+  const initialPreviewIsValid = initialPreview !== null && isKnownPreview(initialPreview);
+  const initialCompanyId = initialParams.get("companyId");
+  const initialCompany = initialParams.has("companyId") ? getCompanyById(initialCompanyId) : null;
+  const initialInvalidCompanyId = initialParams.has("companyId") && !initialCompany ? initialCompanyId : null;
+  const [hasCompanyParameter, setHasCompanyParameter] = useState(() => Boolean(initialCompany));
+  const [companyId, setCompanyId] = useState(() => initialCompany ? initialCompanyId : null);
+  const [selectedId, setSelectedId] = useState(() => initialPreviewIsValid ? initialPreview : null);
+  const [invalidCompanyId, setInvalidCompanyId] = useState(() => initialInvalidCompanyId);
+  const [invalidPreviewId, setInvalidPreviewId] = useState(() =>
+    initialPreview !== null && !initialPreviewIsValid ? initialPreview : null
+  );
+  const company = getCompanyById(companyId);
+  const concepts = getConceptsForCompany(company);
+  const previewData = getPresentationData(company);
+  const selected = conceptDefinitions.find((concept) => concept.id === selectedId) || null;
 
   useEffect(() => {
-    document.title = `Website Concepts · ${previewData.companyName}`;
+    document.title = previewData.companyName
+      ? `Website Concepts · ${previewData.companyName}`
+      : "Landscaping Website Design Concepts";
 
     let robots = document.querySelector('meta[name="robots"]');
     if (!robots) {
@@ -396,26 +511,76 @@ export default function App() {
       document.head.appendChild(robots);
     }
     robots.content = "noindex, nofollow, noarchive";
+  }, [previewData.companyName]);
 
+  useEffect(() => {
+    if (invalidPreviewId === null) return;
+    const requestedPreview = new URLSearchParams(window.location.search).get("preview");
+    if (requestedPreview === invalidPreviewId && !isKnownPreview(requestedPreview)) {
+      removePreviewFromCurrentUrl();
+    }
+  }, [invalidPreviewId]);
+
+  useEffect(() => {
+    if (invalidCompanyId === null) return;
+    const params = new URLSearchParams(window.location.search);
+    const requestedCompanyId = params.get("companyId");
+    if (params.has("companyId") && !getCompanyById(requestedCompanyId)) {
+      removeCompanyIdFromCurrentUrl();
+    }
+  }, [invalidCompanyId]);
+
+  useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
-      const previewId = params.get("preview");
-      setSelected(
-        concepts.find((concept) => concept.id === previewId) || null
-      );
+      const requestedPreview = params.get("preview");
+      const validPreview = requestedPreview !== null && isKnownPreview(requestedPreview);
+      const requestedCompanyId = params.get("companyId");
+      const requestedCompany = params.has("companyId") ? getCompanyById(requestedCompanyId) : null;
+      const hasInvalidCompany = params.has("companyId") && !requestedCompany;
+      if (hasInvalidCompany) removeCompanyIdFromCurrentUrl();
+      setHasCompanyParameter(Boolean(requestedCompany));
+      setCompanyId(requestedCompany ? requestedCompanyId : null);
+      if (hasInvalidCompany) {
+        setInvalidCompanyId(
+          dismissedInvalidCompanyIdsRef.current.has(requestedCompanyId) ? null : requestedCompanyId
+        );
+      } else if (requestedCompany) {
+        setInvalidCompanyId(null);
+      }
+      setSelectedId(validPreview ? requestedPreview : null);
+      setInvalidPreviewId(requestedPreview !== null && !validPreview ? requestedPreview : null);
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const openPreview = useCallback((concept) => {
+  const openPreview = useCallback((concept, trigger) => {
+    previewTriggerRef.current = trigger;
+    setInvalidPreviewId(null);
     const params = new URLSearchParams(window.location.search);
     params.set("preview", concept.id);
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
 
-    window.history.pushState({ preview: concept.id }, "", nextUrl);
-    setSelected(concept);
+    window.history.pushState({ preview: concept.id, companyId }, "", nextUrl);
+    setSelectedId(concept.id);
+  }, [companyId]);
+
+  const dismissInvalidPreview = useCallback(() => setInvalidPreviewId(null), []);
+  const dismissInvalidCompany = useCallback(() => {
+    if (invalidCompanyId !== null) {
+      dismissedInvalidCompanyIdsRef.current.add(invalidCompanyId);
+    }
+    setInvalidCompanyId(null);
+  }, [invalidCompanyId]);
+
+  const restorePreviewFocus = useCallback(() => {
+    if (new URLSearchParams(window.location.search).has("preview")) return;
+
+    const trigger = previewTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    previewTriggerRef.current = null;
   }, []);
 
   const closePreview = useCallback(() => {
@@ -434,19 +599,31 @@ export default function App() {
     const query = params.toString();
     const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
     window.history.replaceState({}, "", nextUrl);
-    setSelected(null);
+    setSelectedId(null);
   }, []);
 
 
   return (
     <>
-      <CustomerPage onSelect={openPreview} />
+      <CustomerPage
+        company={company}
+        companyId={companyId}
+        hasCompanyParameter={hasCompanyParameter}
+        invalidCompanyId={invalidCompanyId}
+        onDismissInvalidCompany={dismissInvalidCompany}
+        invalidPreviewId={invalidPreviewId}
+        onDismissInvalidPreview={dismissInvalidPreview}
+        concepts={concepts}
+        onSelect={openPreview}
+        previewData={previewData}
+      />
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={restorePreviewFocus}>
         {selected && (
           <PreviewShell
             key={selected.id}
             concept={selected}
+            companyId={companyId}
             onClose={closePreview}
           />
         )}
