@@ -629,6 +629,7 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+    
       <Analytics />
     </>
   );
