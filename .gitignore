@@ -11,6 +11,9 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+.vercel/
+.vite/
+coverage/
 
 # Environment variables and secrets
 .env
