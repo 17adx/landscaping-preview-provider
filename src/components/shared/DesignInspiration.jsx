@@ -22,6 +22,8 @@ const textStyles = {
 export default function DesignInspiration({ variant = "modern", data }) {
   const images = Array.isArray(data?.inspirationImages) ? data.inspirationImages : [];
   const companyName = data?.companyName || "the company";
+  const disclosure = data?.imageDisclosure ||
+    `Stock/inspiration images are used to illustrate this website concept. They are not photos of projects completed by ${companyName}. Your actual project photos can be incorporated into the final website.`;
   const singleModernImage = variant === "modern" && images.length === 1;
   const singleLuxuryImage = variant === "luxury" && images.length === 1;
   const singleWarmImage = variant === "warm" && images.length === 1;
@@ -59,7 +61,7 @@ export default function DesignInspiration({ variant = "modern", data }) {
           </h2>
         </div>
         <p className={`max-w-xl text-sm leading-6 opacity-75 ${textStyle}`}>
-          Illustrative photography only. These images are not photographs of work completed by {companyName}.
+          {disclosure}
         </p>
       </div>
       <div className={layout}>

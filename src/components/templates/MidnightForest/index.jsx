@@ -75,10 +75,6 @@ export default function MidnightForestTemplate({ data }) {
             <p className="mb-4 font-work-sans text-xs font-bold uppercase tracking-[0.2em] text-[#E09F3E]">Contact</p>
             <h2 className="mb-4 text-center font-manrope text-4xl font-bold text-[#A3B899] sm:text-5xl">Get in touch.</h2>
             <p className="mb-7 max-w-lg text-center text-white/70">Contact {data.companyName} about the listed landscape services.</p>
-            <div className="mb-10 flex flex-col gap-3 text-center sm:flex-row sm:gap-8">
-              {data.phone && data.phoneHref && <a className="text-[#A3B899] underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
-              {data.email && data.emailHref && <a className="text-[#A3B899] underline underline-offset-4" href={data.emailHref}>{data.email}</a>}
-            </div>
             <ContactForm data={data} variant="midnight" />
           </div>
         </section>

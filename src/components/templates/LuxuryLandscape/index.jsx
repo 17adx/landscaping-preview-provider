@@ -62,10 +62,6 @@ export default function LuxuryLandscapeTemplate({ data }) {
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#C27D5A]">Contact</p>
             <h3 className="mb-6 font-fraunces text-4xl italic sm:text-5xl">Begin a conversation.</h3>
             <p className="mb-8 max-w-xl font-light leading-relaxed text-[#F7F6F2]/75">Reach {data.companyName} directly by phone or email.</p>
-            <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:gap-8">
-              {data.phone && data.phoneHref && <a className="underline decoration-[#C27D5A] underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
-              {data.email && data.emailHref && <a className="underline decoration-[#C27D5A] underline-offset-4" href={data.emailHref}>{data.email}</a>}
-            </div>
             <ContactForm data={data} variant="luxury" />
           </div>
         </section>

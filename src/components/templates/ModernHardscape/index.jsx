@@ -73,10 +73,6 @@ export default function ModernHardscapeTemplate({ data }) {
             <div>
               <h2 className="mb-6 font-syne text-3xl font-bold text-[#D9F99D] sm:text-4xl">Get in touch.</h2>
               <p className="mb-8 max-w-md text-[#E4E4E7]">Contact {data.companyName} about the services listed above.</p>
-              <div className="space-y-3 text-[#E4E4E7]">
-                {data.phone && data.phoneHref && <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
-                {data.email && data.emailHref && <a className="block font-medium underline decoration-[#3D7A47] underline-offset-4" href={data.emailHref}>{data.email}</a>}
-              </div>
             </div>
             <ContactForm data={data} variant="modern" />
           </div>

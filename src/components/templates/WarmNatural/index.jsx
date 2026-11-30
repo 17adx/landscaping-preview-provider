@@ -73,10 +73,6 @@ export default function WarmNaturalTemplate({ data }) {
               <p className="font-outfit text-xs font-bold uppercase tracking-[0.2em] text-[#B85D3B]">Contact</p>
               <h2 className="mt-3 max-w-xl font-outfit text-4xl font-medium leading-tight text-[#5C6B54] sm:text-5xl">Let’s talk about your outdoor space.</h2>
               <p className="mt-5 max-w-lg leading-7 text-[#5C6B54]/85">Contact {data.companyName} directly by phone or email.</p>
-              <div className="mt-6 flex flex-col gap-3 text-[#5C6B54]">
-                {data.phone && data.phoneHref && <a className="w-fit underline underline-offset-4" href={data.phoneHref}>{data.phone}</a>}
-                {data.email && data.emailHref && <a className="w-fit underline underline-offset-4" href={data.emailHref}>{data.email}</a>}
-              </div>
             </div>
             <ContactForm data={data} variant="warm" />
           </div>

@@ -38,7 +38,8 @@ export function getGenericPreviewData(designId) {
   if (!images) return null;
 
   return {
-    companyName: "Illustrative Landscaping Concept",
+    companyName: "Website Design Concept",
+    imageDisclosure: "The images shown are stock/inspiration imagery used to illustrate this website design concept. They are not presented as completed projects by any specific company. Actual company project photos can be added when the website is customized.",
     about: "This is a generic website design concept and does not represent a specific business.",
     phone: null,
     phoneHref: null,
