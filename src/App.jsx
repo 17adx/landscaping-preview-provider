@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import WebsitePreview from "./components/previews/WebsitePreview.jsx";
 import { getCompanyById } from "./data/companyRegistry.js";
 import { getGenericConceptImages } from "./data/genericPresentation.js";
-import { Analytics } from '@vercel/analytics/react';
 
 const conceptDefinitions = [
   {
@@ -630,7 +629,6 @@ export default function App() {
         )}
       </AnimatePresence>
     
-      <Analytics />
     </>
   );
 }
